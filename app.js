@@ -1,12 +1,15 @@
 const KEY="inath-v1";
 const defaults={tasks:[{id:1,title:"Review today's priorities",category:"Personal",date:new Date().toISOString().slice(0,10),done:false},{id:2,title:"Review branch performance",category:"Office",date:new Date().toISOString().slice(0,10),done:false}],campaigns:[],branches:[],goals:[],income:75000,expenses:40000,savings:10000,notes:"",theme:"light",opacity:92,wallpaper:"",reminders:[]};
-let data=load(),tab="home";
+let data=load(),tab="home",notice="",taskSubmitting=false;
 function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch{return {...defaults}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));return true}
+  catch(err){console.error("INATH save failed",err);return false}
+}
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function applyTheme(){document.body.classList.toggle("dark",data.theme==="dark");document.documentElement.style.setProperty("--glass",data.theme==="dark"?`rgba(19,31,47,${data.opacity/100})`:`rgba(255,255,255,${data.opacity/100})`);if(data.wallpaper){document.body.classList.add("wallpaper");document.body.style.backgroundImage=`url("${data.wallpaper}")`}else{document.body.classList.remove("wallpaper");document.body.style.backgroundImage="none"}}
-function nav(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));render()}
-function shell(title,sub,body){return `<div class="sectionhead"><div><h1>${title}</h1><div class="muted small">${sub||""}</div></div></div>${body}`}
+function nav(t){notice="";tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));render()}
+function shell(title,sub,body){return `<div class="sectionhead"><div><h1>${title}</h1><div class="muted small">${sub||""}</div></div></div>${notice?`<div class="panel" role="status" style="border-color:#20a080;color:var(--ink);padding:10px 13px">${esc(notice)}</div>`:""}${body}`}
 function taskMarkup(t){return `<div class="task ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})"><div style="flex:1"><div class="taskname">${esc(t.title)}</div><div class="small">${esc(t.category)} · ${esc(t.date||"No date")}</div></div><button class="btn secondary smallbtn" onclick="deleteTask(${t.id})">×</button></div>`}
 function render(){applyTheme();let m=$("#main"),today=new Date().toISOString().slice(0,10),done=data.tasks.filter(t=>t.done).length,pending=data.tasks.filter(t=>!t.done).length;
 if(tab==="home"){m.innerHTML=`<section class="panel hero"><div class="small muted">${new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div><h1>Good ${new Date().getHours()<12?"morning":new Date().getHours()<17?"afternoon":"evening"}!</h1><p class="muted">Make today count. One step at a time.</p><div class="stats"><div class="stat"><b>${pending}</b><span>Pending</span></div><div class="stat"><b>${done}</b><span>Completed</span></div><div class="stat"><b>₹${Number(data.savings||0).toLocaleString("en-IN")}</b><span>Planned savings</span></div></div></section><div class="sectionhead"><h2>Quick access</h2><span class="badge">INATH</span></div><div class="grid"><button class="tile" onclick="nav('tasks')">☑<strong>My Day</strong><span>Tasks and reminders</span></button><button class="tile" onclick="nav('work')">▦<strong>Office & Campaigns</strong><span>Targets and progress</span></button><button class="tile" onclick="nav('finance')">₹<strong>My Finance</strong><span>Budget and savings</span></button><button class="tile" onclick="nav('health')">♡<strong>Health</strong><span>Habits and wellbeing</span></button><button class="tile" onclick="nav('goals')">◎<strong>Goals</strong><span>Personal priorities</span></button><button class="tile" onclick="nav('reports')">▤<strong>Reports</strong><span>Your progress</span></button></div><div class="sectionhead"><h2>Today's tasks</h2><button class="btn secondary smallbtn" onclick="nav('tasks')">View all</button></div><section class="panel">${data.tasks.filter(t=>!t.date||t.date===today).slice(0,4).map(taskMarkup).join("")||'<p class="muted">No tasks for today. Add one in My Day.</p>'}</section>`}
@@ -18,7 +21,28 @@ else if(tab==="health"){m.innerHTML=shell("Health","Small habits, steady progres
 else if(tab==="goals"){m.innerHTML=shell("My Goals","Write down what matters this month.",`<section class="panel"><textarea class="field" id="notes" placeholder="Your personal, work or learning goals...">${esc(data.notes)}</textarea><button class="btn" onclick="data.notes=$('#notes').value;save();alert('Goals saved on this device.')">Save goals</button></section>`)}
 else if(tab==="reports"){m.innerHTML=shell("Reports","A quick view of your recorded progress.",`<section class="panel"><h2>Task completion</h2><h1>${done} of ${data.tasks.length}</h1><div class="progress"><i style="width:${data.tasks.length?done/data.tasks.length*100:0}%"></i></div><p class="small">${data.tasks.length?Math.round(done/data.tasks.length*100):0}% of recorded tasks completed</p></section><section class="panel"><h2>Work snapshot</h2><p>Branches tracked: <b>${data.branches.length}</b></p><p>Campaigns tracked: <b>${data.campaigns.length}</b></p></section><button class="btn secondary" onclick="exportData()">Export backup (JSON)</button>`)}
 else if(tab==="settings"){m.innerHTML=shell("Appearance & Settings","Personalise INATH while keeping text readable.",`<section class="panel"><h2>Theme</h2><div class="row"><button class="btn secondary" onclick="setTheme('light')">Light</button><button class="btn secondary" onclick="setTheme('dark')">Dark</button></div><label>Panel transparency</label><input class="field" id="opacity" type="range" min="65" max="100" value="${data.opacity}" oninput="data.opacity=+this.value;applyTheme()"><p class="small">Smart contrast is enabled by default. Text colours adapt to the light or dark theme.</p><button class="btn secondary" onclick="$('#wallFile').click()">Choose background image</button><button class="btn secondary" onclick="clearWallpaper()">Remove background image</button></section><section class="panel"><h2>Data on this device</h2><p class="small">INATH stores information in this browser on this device. Clearing browser data may erase it. Export regular backups.</p><button class="btn secondary" onclick="exportData()">Export backup</button> <button class="btn secondary" onclick="$('#restoreFile').click()">Restore backup</button><input id="restoreFile" class="hidden" type="file" accept="application/json" onchange="restoreData(event)"></section><section class="panel"><h2>Install INATH</h2><p class="small">Use your browser's “Add to Home screen” or “Install app” option when hosted over HTTPS. Offline support activates after the first successful load.</p><button class="btn secondary" onclick="installHelp()">Installation help</button></section>`)}
-const form=$("#taskForm");if(form)form.onsubmit=e=>{e.preventDefault();let f=new FormData(form);data.tasks.push({id:Date.now(),title:f.get("title"),category:f.get("category"),date:f.get("date"),done:false});save();render()};
+const form=$("#taskForm");if(form)form.onsubmit=e=>{
+  e.preventDefault();
+  const button=form.querySelector('button[type="submit"]')||form.querySelector("button");
+  if(taskSubmitting||button?.disabled)return;
+  taskSubmitting=true;
+  const f=new FormData(form),title=String(f.get("title")||"").trim();
+  if(!title){taskSubmitting=false;form.querySelector('[name="title"]')?.focus();return}
+  if(button){button.disabled=true;button.textContent="Saving…"}
+  const task={id:(globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random().toString(16).slice(2)),title,category:f.get("category"),date:f.get("date"),done:false};
+  data.tasks.push(task);
+  if(save()){
+    notice="✓ Task saved successfully";
+    render();
+    setTimeout(()=>{taskSubmitting=false;if(notice==="✓ Task saved successfully"){notice="";if(tab==="tasks")render()}},1200);
+    setTimeout(()=>{if(notice==="✓ Task saved successfully"){notice="";if(tab==="tasks")render()}},3500);
+  }else{
+    data.tasks=data.tasks.filter(t=>t.id!==task.id);
+    taskSubmitting=false;
+    notice="Unable to save. Your browser storage may be full or unavailable. Export a backup and try again.";
+    render();
+  }
+};
 const bf=$("#branchForm");if(bf)bf.onsubmit=e=>{e.preventDefault();let f=new FormData(bf);data.branches.push({branch:f.get("branch"),target:+f.get("target"),achieved:+f.get("achieved")});save();render()};
 const cf=$("#campaignForm");if(cf)cf.onsubmit=e=>{e.preventDefault();let f=new FormData(cf);data.campaigns.push({name:f.get("name"),target:+f.get("target"),achieved:+f.get("achieved")});save();render()};
 }
