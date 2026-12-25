@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14283f"><meta name="description" content="INATH — your all-in-one personal planner">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>INATH — My Planner</title>
+<style>
+:root{--ink:#17263a;--muted:#617086;--accent:#176b63;--line:rgba(30,50,70,.14);--glass:rgba(255,255,255,.91);--page:#eaf0f4;--shadow:0 8px 30px rgba(20,40,60,.12)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--page);min-height:100vh}
+body.dark{--ink:#f4f7fb;--muted:#c0cad7;--line:rgba(255,255,255,.18);--glass:rgba(19,31,47,.93);--page:#101a28;--shadow:0 8px 30px rgba(0,0,0,.28)}
+body.wallpaper{background-size:cover;background-position:center;background-attachment:fixed}
+body.wallpaper:before{content:"";position:fixed;inset:0;background:rgba(235,242,248,.48);z-index:-1}
+body.dark.wallpaper:before{background:rgba(5,12,22,.58)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{max-width:900px;margin:auto;padding:env(safe-area-inset-top) 14px calc(88px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 4px 14px}.brand{font-size:24px;font-weight:850;letter-spacing:.12em}.tag{font-size:11px;color:var(--muted);letter-spacing:.08em}
+h1{font-size:25px;margin:5px 0}h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.panel{background:var(--glass);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:19px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(135deg,#173d55,#176b63);color:white;border:0}.hero .muted{color:#e0edf1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:rgba(255,255,255,.13);padding:12px;border-radius:13px}.stat b{display:block;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{padding:15px;text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--glass);color:var(--ink);min-height:94px}.tile strong{display:block;margin:7px 0 2px}.tile span{font-size:12px;color:var(--muted)}
+.row{display:flex;gap:9px;align-items:center}.row>*{min-width:0}.between{justify-content:space-between}.field{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--glass);color:var(--ink);margin:5px 0 10px}
+.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--accent);color:white;font-weight:650}.btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#a33232}.btn.smallbtn{padding:6px 9px;font-size:12px}
+.tabs{position:fixed;z-index:5;bottom:0;left:0;right:0;background:var(--glass);backdrop-filter:blur(18px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px max(8px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.tabs button{flex:1;max-width:145px;background:none;border:0;color:var(--muted);padding:7px 2px;border-radius:10px;font-size:11px}.tabs button.active{color:var(--accent);font-weight:800;background:rgba(23,107,99,.10)}
+.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:19px;height:19px;accent-color:var(--accent)}.task.done .taskname{text-decoration:line-through;color:var(--muted)}
+.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:rgba(23,107,99,.12);color:var(--accent)}
+.hidden{display:none!important}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px}
+.progress{height:8px;background:rgba(120,140,160,.22);border-radius:10px;overflow:hidden}.progress>i{display:block;height:100%;background:#20a080}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+label{font-size:13px;font-weight:650;display:block;margin-top:8px}
+textarea{min-height:75px;resize:vertical}
+@media(min-width:650px){.app{padding-left:24px;padding-right:24px}.grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><div class="brand">INATH</div><div class="tag">PLAN BETTER. ACHIEVE MORE.</div></div><button class="btn secondary smallbtn" id="settingsQuick">⚙ Settings</button></header>
+<main id="main"></main>
+</div>
+<nav class="tabs" aria-label="Main navigation">
+<button data-tab="home" class="active">⌂<br>Home</button><button data-tab="tasks">☑<br>My Day</button><button data-tab="work">▦<br>Work</button><button data-tab="finance">₹<br>Finance</button><button data-tab="more">☰<br>More</button>
+</nav>
+<input id="wallFile" type="file" accept="image/*" class="hidden">
+<script src="app.js"></script>
+</body></html>
